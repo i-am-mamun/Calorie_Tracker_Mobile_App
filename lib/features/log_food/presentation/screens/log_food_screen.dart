@@ -190,22 +190,35 @@ class _LogFoodScreenState extends State<LogFoodScreen> with TickerProviderStateM
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   color: isDark ? const Color(0xFF1C2A14) : const Color(0xFF2A3A1C),
-                  image: const DecorationImage(
-                    image: NetworkImage('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80'),
-                    fit: BoxFit.cover,
-                    opacity: 0.85,
-                  ),
                 ),
-                child: Stack(
-                  children: [
-                    // Scan frame corners
-                    Positioned.fill(
-                      child: Padding(
-                        padding: const EdgeInsets.all(30),
-                        child: CustomPaint(painter: _ScanFramePainter()),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Opacity(
+                          opacity: 0.85,
+                          child: Image.network(
+                            'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80',
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => Container(
+                              color: isDark ? const Color(0xFF1C2A14) : const Color(0xFF2A3A1C),
+                              child: const Center(
+                                child: Icon(Icons.restaurant, color: Colors.white24, size: 48),
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                      // Scan frame corners
+                      Positioned.fill(
+                        child: Padding(
+                          padding: const EdgeInsets.all(30),
+                          child: CustomPaint(painter: _ScanFramePainter()),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               // Result sheet at bottom
@@ -335,33 +348,50 @@ class _LogFoodScreenState extends State<LogFoodScreen> with TickerProviderStateM
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   color: isDark ? const Color(0xFF1A1A2A) : const Color(0xFF2A2A3A),
-                  image: const DecorationImage(
-                    image: NetworkImage('https://images.unsplash.com/photo-1616400619175-5beda3a17896?w=600&q=80'),
-                    fit: BoxFit.cover,
-                    opacity: 0.7,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Opacity(
+                          opacity: 0.7,
+                          child: Image.network(
+                            'https://images.unsplash.com/photo-1616400619175-5beda3a17896?w=600&q=80',
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => Container(
+                              color: isDark ? const Color(0xFF1A1A2A) : const Color(0xFF2A2A3A),
+                              child: const Center(
+                                child: Icon(Icons.qr_code_scanner, color: Colors.white24, size: 48),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      // Animated scan line
+                      AnimatedBuilder(
+                        animation: _scanAnim,
+                        builder: (_, __) => Positioned(
+                          left: 40,
+                          right: 40,
+                          top: MediaQuery.of(context).size.height * 0.25 * _scanAnim.value,
+                          child: Container(height: 2, color: AppColors.primary.withOpacity(0.8)),
+                        ),
+                      ),
+                      // Barcode frame
+                      Center(
+                        child: Container(
+                          width: 220,
+                          height: 120,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.primary, width: 2),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                child: Stack(children: [
-                  // Animated scan line
-                  AnimatedBuilder(
-                    animation: _scanAnim,
-                    builder: (_, __) => Positioned(
-                      left: 40, right: 40,
-                      top: MediaQuery.of(context).size.height * 0.25 * _scanAnim.value,
-                      child: Container(height: 2, color: AppColors.primary.withOpacity(0.8)),
-                    ),
-                  ),
-                  // Barcode frame
-                  Center(
-                    child: Container(
-                      width: 220, height: 120,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppColors.primary, width: 2),
-                      ),
-                    ),
-                  ),
-                ]),
               ),
               // Product card at bottom
               if (_barcodeScanned && _scannedProduct != null)
@@ -486,7 +516,13 @@ class _LogFoodScreenState extends State<LogFoodScreen> with TickerProviderStateM
               const SizedBox(width: 10),
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: Text(s.cancel, style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w500)),
+                child: Text(
+                  s.cancel,
+                  style: TextStyle(
+                    color: isDark ? AppColors.primary : AppColors.primaryDark,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
             ],
           ),
@@ -548,8 +584,18 @@ class _LogFoodScreenState extends State<LogFoodScreen> with TickerProviderStateM
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: AppColors.primary.withOpacity(0.2), borderRadius: BorderRadius.circular(4)),
-                      child: Text(s.verified, style: const TextStyle(color: AppColors.primary, fontSize: 9, fontWeight: FontWeight.w700)),
+                      decoration: BoxDecoration(
+                        color: (isDark ? AppColors.primary : AppColors.primaryDark).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        s.verified,
+                        style: TextStyle(
+                          color: isDark ? AppColors.primary : AppColors.primaryDark,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
                   ],
                   if (food.isMyFood) ...[
